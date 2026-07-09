@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e8ecf1">
+<title>SMSLITE — messagerie chiffrée</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<!-- ============================= AUTH ============================= -->
+<section id="auth">
+  <div class="auth-card">
+    <div class="brand">
+      <span class="mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </span>
+      <h1>SMS<b>LITE</b></h1>
+    </div>
+    <p class="tagline">Messagerie chiffrée de bout en bout. Échange de clés Diffie-Hellman éphémère, AES-256-GCM / ChaCha20-Poly1305. Le serveur ne voit jamais le clair.</p>
+
+    <div class="field">
+      <label for="u">Identifiant</label>
+      <input id="u" type="text" autocomplete="username" placeholder="ex. nora" spellcheck="false">
+    </div>
+    <div class="field">
+      <label for="p">Mot de passe</label>
+      <input id="p" type="password" autocomplete="current-password" placeholder="••••••••">
+    </div>
+
+    <button class="btn-primary" id="authBtn">Se connecter</button>
+    <div class="switch-row" id="switchRow">
+      Pas de compte ? <button id="toggleMode">Créer un compte</button>
+    </div>
+    <div class="auth-msg" id="authMsg"></div>
+  </div>
+</section>
+
+<!-- ============================= APP ============================= -->
+<section id="app" class="hidden">
+  <div class="scrim" id="scrim"></div>
+
+  <!-- RAIL -->
+  <aside class="rail" id="rail">
+    <div class="rail-head">
+      <div class="brand">
+        <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+        <h1>SMS<b>LITE</b></h1>
+      </div>
+      <div class="me-chip">
+        <span class="dot"></span> connecté&nbsp;: <b id="meName">—</b>
+        <button class="logout" id="logoutBtn">déconnexion</button>
+      </div>
+      <div class="conn-banner hidden" id="connBanner"></div>
+    </div>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="chats" title="Mode normal sécurisé">Sécurisé</button>
+      <button class="tab" data-tab="attacks" title="Attaques sur les vrais messages">Attaques</button>
+      <button class="tab" data-tab="spy" title="Vue serveur (espion)">Serveur</button>
+    </nav>
+
+    <div class="rail-body">
+      <p class="rail-section-title">En ligne</p>
+      <div id="userList"></div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <!-- VUE CONVERSATIONS -->
+    <div id="view-chats" style="display:flex;flex-direction:column;min-height:0;flex:1;">
+      <header class="chat-head">
+        <button class="hamburger" id="hamburger">☰</button>
+        <div class="peer" id="peerName">Aucune conversation</div>
+        <div class="head-right" id="headRight" style="display:none;">
+          <span class="enc-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span id="badgeText">Chiffré · AES-256-GCM</span></span>
+          <select class="alg-select" id="cryptoMode" title="Système cryptographique">
+            <option value="secure">Sécurisé · Diffie-Hellman</option>
+            <option value="weak">Vulnérable · XOR (clé courte)</option>
+          </select>
+          <select class="alg-select" id="algSelect" title="Algorithme de chiffrement authentifié">
+            <option value="aes-gcm">AES-256-GCM</option>
+            <option value="chacha20-poly1305">ChaCha20-Poly1305</option>
+          </select>
+          <button class="icon-btn" id="toggleCipher" title="Afficher le cryptogramme transmis">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="messages" id="messages">
+        <div class="welcome" id="welcome">
+          <div class="big-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="11" width="17" height="10" rx="2.5"/><path d="M7.5 11V7.5a4.5 4.5 0 0 1 9 0V11"/></svg></div>
+          <h2>Sélectionne un contact en ligne</h2>
+          <p>Une clé de session unique est négociée par Diffie-Hellman éphémère à l'ouverture de chaque conversation. Personne d'autre — pas même le serveur — ne peut lire vos messages.</p>
+        </div>
+      </div>
+
+      <div class="composer" id="composer" style="display:none;">
+        <input id="msgInput" type="text" placeholder="Écris un message chiffré…" autocomplete="off">
+        <button class="send" id="sendBtn" title="Envoyer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- VUE ATTAQUES (sur les vrais messages) -->
+    <div id="view-attacks" class="panel" style="display:none;">
+      <header class="chat-head" style="margin:-26px -28px 22px;border-radius:0;">
+        <button class="hamburger" id="hamburger2">☰</button>
+        <div class="peer">Attaques sur les messages réels<small>Choisis un message de la conversation, puis lance une attaque animée</small></div>
+      </header>
+
+      <div class="spy-note">Toutes les attaques ci-dessous partent d'un <b>vrai message</b> de ta conversation. Choisis-le ici (clique « Rafraîchir » après avoir discuté) :</div>
+      <div class="lab-row" style="margin-bottom:18px;">
+        <select class="alg-select" id="atkMsg" style="flex:1;min-width:240px;"></select>
+        <button class="btn" id="atkRefresh">Rafraîchir la liste</button>
+      </div>
+
+      <div class="lab-card">
+        <h3>1 · Falsifier le cryptogramme intercepté <span class="tagpill secure">intégrité</span></h3>
+        <p class="desc">On prend le <b>vrai cryptogramme</b> du message choisi et on fait basculer un octet. Le destinataire tente de le déchiffrer : en AES-GCM le tag le <b>rejette</b> ; en XOR faible, il est <b>silencieusement modifié</b>.</p>
+        <div class="lab-row"><button class="btn danger" id="atkFalsify">Falsifier un octet</button></div>
+        <div class="lab-out" id="atkFalsifyOut">Choisis un message puis clique.</div>
+      </div>
+
+      <div class="lab-card">
+        <h3>2 · Bit-flipping AES-CBC (sans MAC) <span class="tagpill weak">vulnérable</span></h3>
+        <p class="desc">Le <b>texte</b> de ton message, <i>comme s'il était chiffré en AES-CBC sans authentification</i>. On modifie un octet du chiffré → on change le clair, <b>sans la clé</b> et <b>sans être détecté</b>.</p>
+        <div class="lab-row"><button class="btn warn" id="atkCbc">Lancer le bit-flipping</button></div>
+        <div class="lab-out" id="atkCbcOut">Choisis un message puis clique.</div>
+      </div>
+
+      <div class="lab-card">
+        <h3>3 · Réutilisation de nonce (mode flux) <span class="tagpill danger">critique</span></h3>
+        <p class="desc">Ton message et un autre de la conversation, <i>comme si le même nonce était réutilisé</i>. Alors <span class="mono">C1 ⊕ C2 = P1 ⊕ P2</span> : avec un message connu, l'attaquant <b>reconstruit l'autre</b>.</p>
+        <div class="lab-row"><button class="btn danger" id="atkNonce">Démontrer la fuite</button></div>
+        <div class="lab-out" id="atkNonceOut">Choisis un message puis clique.</div>
+      </div>
+
+      <div class="lab-card">
+        <h3>4 · Attaque de l'homme du milieu (MITM) <span class="tagpill danger">critique</span></h3>
+        <p class="desc">Mira s'interpose pendant l'échange de clés et substitue ses propres clés : elle peut <b>lire et modifier</b>, et le tag reste <b>valide</b> car le message est authentifié sous sa clé. C'est la limite de Diffie-Hellman <b>non authentifié</b>.</p>
+        <div class="lab-row"><input type="text" id="mitmMsg" value="Bonjour Théo, mon mot de passe est 1234."></div>
+        <div class="lab-row">
+          <button class="btn warn" id="mitmStep1">① Mira s'interpose</button>
+          <button class="btn" id="mitmStep2" disabled>② Nora chiffre</button>
+          <button class="btn danger" id="mitmStep3" disabled>③ Mira lit</button>
+          <button class="btn danger" id="mitmStep4" disabled>④ Mira modifie → Théo accepte</button>
+          <button class="btn accent" id="mitmStep5" disabled>⑤ Empreintes</button>
+          <button class="btn" id="mitmReset">Réinitialiser</button>
+        </div>
+        <div id="mitmVisual"></div>
+        <div class="lab-out" id="mitmOut">En attente… clique sur ① pour démarrer.</div>
+      </div>
+    </div>
+
+    <!-- VUE SERVEUR (ESPION) -->
+    <div id="view-spy" class="panel" style="display:none;">
+      <header class="chat-head" style="margin:-26px -28px 22px;border-radius:0;">
+        <button class="hamburger" id="hamburger3">☰</button>
+        <div class="peer">Interception du trafic<small>Ce qu'un attaquant capte sur le réseau pendant que les deux utilisateurs discutent</small></div>
+      </header>
+      <div class="spy-note">Tu es ici à la place d'un attaquant qui intercepte le trafic réseau entre les deux utilisateurs (le serveur est le « canal non fiable »). Active la <b>capture en direct</b>, fais-les discuter dans l'onglet Sécurisé, puis clique <b>« Tenter de lire »</b> sur une enveloppe : tu n'as ni clé privée ni clé de session, donc tout reste du cryptogramme opaque.</div>
+      <div class="lab-row" style="margin-bottom:14px;">
+        <button class="btn accent" id="spyLive">Capture en direct : OFF</button>
+        <button class="btn" id="spyRefresh">Rafraîchir</button>
+        <button class="btn danger" id="spyClear">Vider le journal</button>
+      </div>
+      <div class="spy-stats" id="spyStats"></div>
+      <table class="spy-table">
+        <thead><tr><th>Heure</th><th>De → À</th><th>Algo</th><th>Nonce</th><th>Cryptogramme (opaque)</th><th>Analyse</th></tr></thead>
+        <tbody id="spyBody"><tr><td colspan="6" style="color:var(--faint);padding:24px;text-align:center;">Aucune enveloppe interceptée pour l'instant.</td></tr></tbody>
+      </table>
+      <div class="lab-out" id="spyAnalysis" style="display:none;margin-top:16px;"></div>
+    </div>
+  </main>
+</section>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>
