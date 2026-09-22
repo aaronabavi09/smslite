@@ -58,7 +58,7 @@ SMSLITE provides a clean and intuitive interface where authenticated users can e
 
 ## Secure Messaging
 
-Messages are encrypted using authenticated encryption (AES-256-GCM) after an ephemeral Diffie–Hellman (X25519) key exchange. Each encrypted message includes its nonce and authenticated ciphertext, illustrating how modern cryptography protects confidentiality and integrity.
+Messages are encrypted using authenticated encryption (AES-256-GCM) after an ephemeral Diffie-Hellman (X25519) key exchange. Each encrypted message includes its nonce and authenticated ciphertext, illustrating how modern cryptography protects confidentiality and integrity.
 
 <p align="center">
 <img src="docs/screenshots/encrypted-chat.png" width="95%">
@@ -88,7 +88,7 @@ The server simulation allows users to observe intercepted encrypted traffic trav
 
 ## AES-256-GCM Brute Force Demonstration
 
-The brute-force simulation illustrates why AES-256-GCM remains computationally infeasible to break. Even after millions of attempts, the encrypted message cannot be recovered without the secret session key established through the Diffie–Hellman exchange.
+The brute-force simulation illustrates why AES-256-GCM remains computationally infeasible to break. Even after millions of attempts, the encrypted message cannot be recovered without the secret session key established through the Diffie-Hellman exchange.
 
 <p align="center">
 <img src="docs/screenshots/aes-bruteforce-failed.png" width="95%">
@@ -170,7 +170,7 @@ SMSLITE was designed to demonstrate several fundamental cybersecurity concepts t
 
 ### Secure Key Exchange
 
-- Ephemeral Diffie–Hellman (X25519)
+- Ephemeral Diffie-Hellman (X25519)
 - Unique session key for every conversation
 - Forward Secrecy
 
@@ -202,7 +202,7 @@ SMSLITE was designed to demonstrate several fundamental cybersecurity concepts t
 The communication workflow is summarized below.
 
 1. Two users establish a secure session.
-2. An ephemeral Diffie–Hellman (X25519) exchange generates a shared secret.
+2. An ephemeral Diffie-Hellman (X25519) exchange generates a shared secret.
 3. HKDF derives a unique AES-256 session key.
 4. Messages are encrypted using AES-256-GCM.
 5. Ciphertexts travel through the server.
@@ -289,8 +289,8 @@ Potential future developments include:
 
 The implementation and design of SMSLITE were inspired by modern cryptographic standards and cybersecurity best practices.
 
-- RFC 7748 — Elliptic Curves for Security
-- RFC 5869 — HKDF
+- RFC 7748 - Elliptic Curves for Security
+- RFC 5869 - HKDF
 - NIST Cryptographic Standards
 - OWASP Secure Coding Practices
 - Python Cryptography Library Documentation
